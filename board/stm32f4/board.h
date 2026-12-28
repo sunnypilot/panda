@@ -9,7 +9,7 @@
 #include "board/drivers/harness.h"
 #include "board/drivers/fan.h"
 #include "board/stm32f4/llfan.h"
-#include "board/stm32f4/clock_source.h"
+#include "board/drivers/clock_source.h"
 #include "board/boards/dos.h"
 
 void detect_board_type(void) {
