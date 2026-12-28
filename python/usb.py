@@ -10,6 +10,9 @@ class PandaUsbHandle(BaseHandle):
   def close(self):
     self._libusb_handle.close()
 
+  def get_bcd_device(self) -> int:
+    return self._libusb_handle.getDevice().getbcdDevice()
+
   def controlWrite(self, request_type: int, request: int, value: int, index: int, data, timeout: int = TIMEOUT, expect_disconnect: bool = False):
     return self._libusb_handle.controlWrite(request_type, request, value, index, data, timeout)
 
