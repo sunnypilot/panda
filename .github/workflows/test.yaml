@@ -34,7 +34,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ['macos-latest', 'ubuntu-latest']
+        # TODO-SP: re-enable macOS when GitHub has enough macOS runners for the fork
+        # os: ['macos-latest', 'ubuntu-latest']
+        os: ['ubuntu-latest']
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
