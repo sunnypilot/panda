@@ -20,10 +20,15 @@ bool can_loopback = false;
   extern can_ring can_##x; \
   can_ring can_##x = { .w_ptr = 0, .r_ptr = 0, .fifo_size = (size), .elems = (CANPacket_t *)&(elems_##x) };
 
-#define CAN_RX_BUFFER_SIZE 4096U
+#ifdef STM32F4
+  // CANPacket_t is 72 bytes, 4096 of them don't fit in 320K of RAM
+  #define CAN_RX_BUFFER_SIZE 1536U
+#else
+  #define CAN_RX_BUFFER_SIZE 4096U
+#endif
 #define CAN_TX_BUFFER_SIZE 416U
 
-#ifdef STM32H7
+#if defined(STM32H7) || defined(STM32F4)
 // ITCM RAM and DTCM RAM are the fastest for Cortex-M7 core access
 __attribute__((section(".axisram"))) can_buffer(rx_q, CAN_RX_BUFFER_SIZE)
 __attribute__((section(".itcmram"))) can_buffer(tx1_q, CAN_TX_BUFFER_SIZE)

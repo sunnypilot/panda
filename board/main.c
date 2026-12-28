@@ -16,7 +16,11 @@
 
 #include "board/drivers/can_common.h"
 
-#include "board/drivers/fdcan.h"
+#ifdef STM32F4
+  #include "board/drivers/bxcan.h"
+#else
+  #include "board/drivers/fdcan.h"
+#endif
 
 #include "board/sys/power_saving.h"
 
@@ -124,10 +128,12 @@ static void tick_handler(void) {
 
     heartbeat_tick_counter += 1U;
 
+#ifndef STM32F4 // the comma 3 panda can't measure input voltage
     // start the siren early on power loss while engaged
     if ((safety.heartbeat_engaged || safety.heartbeat_engaged_mads) && (heartbeat_tick_counter > 2U) && (current_board->read_voltage_mV() < 6000U)) {
       siren_countdown = 3U;
     }
+#endif
 
     // siren
     current_board->set_siren((loop_counter & 1U) && (siren_enabled || (siren_countdown > 0U)));
@@ -355,8 +361,13 @@ int main(void) {
   }
   fault_cookie = 0U;
   // cleared so the next boot shows only its own reset
+  #ifdef STM32F4
+  print("CSR 0x"); puth(RCC->CSR); print("\n");
+  RCC->CSR |= RCC_CSR_RMVF;
+  #else
   print("RSR 0x"); puth(RCC->RSR); print("\n");
   RCC->RSR |= RCC_RSR_RMVF;
+  #endif
 
   print("**** INTERRUPTS ON ****\n");
   enable_interrupts();

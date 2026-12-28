@@ -67,8 +67,10 @@ bool harness_check_ignition(void) {
 
 static uint8_t harness_detect_orientation(void) {
   uint8_t ret = harness.status;
+  #ifdef STM32H7
   static uint32_t adc_mismatches = 0U;
   static uint16_t sbu1_adc2_mV = 0U;
+  #endif
 
   #ifndef BOOTSTUB
   // We can't detect orientation if the relay is being driven
@@ -81,6 +83,7 @@ static uint8_t harness_detect_orientation(void) {
     harness.sbu2_voltage_mV = adc_get_mV(&current_board->harness_config->adc_signal_SBU2);
     uint16_t detection_threshold = current_board->avdd_mV / 2U;
 
+    #ifdef STM32H7
     // ADC_SM_4: SBU1 is on ADC1 and ADC2
     if (!adc2_busy) {
       adc_signal_t sbu1_adc2 = current_board->harness_config->adc_signal_SBU1;
@@ -91,6 +94,7 @@ static uint8_t harness_detect_orientation(void) {
       #endif
       adc_mismatches = (ABS((int32_t)harness.sbu1_voltage_mV - (int32_t)sbu1_adc2_mV) <= 100) ? 0U : (adc_mismatches + 1U);
     }
+    #endif
 
     // Detect connection and orientation
     if((harness.sbu1_voltage_mV < detection_threshold) || (harness.sbu2_voltage_mV < detection_threshold)){
@@ -113,10 +117,12 @@ static uint8_t harness_detect_orientation(void) {
   }
   #endif
 
+  #ifdef STM32H7
   // after the ADC lock, the safe state drives the relay
   if (adc_mismatches >= 8U) {
     fault_occurred_value(FAULT_ADC, ((uint32_t)harness.sbu1_voltage_mV << 16) | sbu1_adc2_mV);
   }
+  #endif
 
   return ret;
 }

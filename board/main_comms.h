@@ -329,8 +329,12 @@ int comms_control_handler(ControlPacket_t *req, uint8_t *resp) {
         // the tick handler runs without its flag
         NVIC_SetPendingIRQ(TICK_TIMER_IRQ);
       } else if (req->param1 == 3U) {
-        // halves the counts per LSI capture
+        // fewer counts per LSI capture
+        #ifdef STM32F4
+        register_set(&(TIM5->PSC), 3U, 0xFFFFU);
+        #else
         register_set(&(TIM16->PSC), 1U, 0xFFFFU);
+        #endif
       } else if (req->param1 == 4U) {
         // an unused IRQ, outside nvic_enable
         NVIC_EnableIRQ(WWDG_IRQn);
@@ -356,9 +360,14 @@ int comms_control_handler(ControlPacket_t *req, uint8_t *resp) {
       } else if (req->param1 == 1U) {
         register_set(&(INTERRUPT_TIMER->PSC), (INTERRUPT_TIMER->PSC * 23U) / 20U, 0xFFFFU);
       } else if (req->param1 == 2U) {
+        #ifdef STM32F4
+        ADC->CCR &= ~ADC_CCR_TSVREFE;
+        #else
         ADC3_COMMON->CCR &= ~ADC_CCR_VREFEN;
+        #endif
       } else if (req->param1 == 3U) {
         register_set(&(TICK_TIMER->PSC), (TICK_TIMER->PSC * 23U) / 20U, 0xFFFFU);
+      #ifdef STM32H7
       } else if (req->param1 == 4U) {
         // raw writes, outside the register map
         FDCAN1->IE ^= FDCAN_IE_TCFE;
@@ -366,6 +375,7 @@ int comms_control_handler(ControlPacket_t *req, uint8_t *resp) {
         RCC->APB1LENR |= RCC_APB1LENR_TIM13EN;
       } else if (req->param1 == 6U) {
         harness_adc2_offset_mV = 500U;
+      #endif
       } else if (req->param1 == 7U) {
         // a third MPU region, on unused FMC space
         MPU->RNR = MPU_REGION_STACK_GUARD + 1U;
